@@ -15,14 +15,17 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.view.ContextThemeWrapper
+import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import androidx.webkit.WebViewAssetLoader
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.OkHttpClient
@@ -232,11 +235,8 @@ class AutopilotService : Service() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun initEngineWebView() {
-        val assetLoader = WebViewAssetLoader.Builder()
-            .addPathHandler("/www/", WebViewAssetLoader.AssetsPathHandler(this))
-            .build()
-
-        val wv = WebView(applicationContext)
+        val ctx = ContextThemeWrapper(applicationContext, R.style.Theme_MagicGardenAutopilot)
+        val wv = WebView(ctx)
         wv.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -246,19 +246,35 @@ class AutopilotService : Service() {
             mediaPlaybackRequiresUserGesture = true
         }
         wv.addJavascriptInterface(EngineBridge(), "AndroidEngine")
+        wv.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(msg: ConsoleMessage): Boolean {
+                if (msg.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                    android.util.Log.e("MGEngine", "${msg.message()} (${msg.sourceId()}:${msg.lineNumber()})")
+                }
+                return true
+            }
+        }
         wv.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
                 view: WebView,
                 request: WebResourceRequest,
-            ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
+            ): WebResourceResponse? = AssetServer.intercept(this@AutopilotService, request.url)
 
             override fun onPageFinished(view: WebView, url: String) {
                 engineReady = true
                 flushQueuedApi()
             }
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                engineReady = false
+                try { view.destroy() } catch (_: Exception) {}
+                engineWebView = null
+                mainHandler.postDelayed({ if (instance != null) initEngineWebView() }, 500)
+                return true
+            }
         }
         engineWebView = wv
-        wv.loadUrl("https://appassets.androidplatform.net/www/engine.html")
+        wv.loadUrl(AssetServer.ENGINE_URL)
     }
 
     private fun flushQueuedApi() {
