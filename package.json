@@ -1,0 +1,10 @@
+{
+  "name": "mg-autopilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local website that keeps a Magic Garden account playing on its own",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server/index.js", "test": "node --test test/autopilot.test.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}

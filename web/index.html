@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Magic Garden Autopilot</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Smooth, GPU-stable celestial mesh backdrop (no animated blur/filter thrashing) -->
+  <div class="ambient-scene" aria-hidden="true"></div>
+
+  <!-- Floating iOS-style Liquid Glass top header capsule -->
+  <header class="glass-header">
+    <div class="brand-wrap">
+      <div class="brand-orb" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22v-9"/>
+          <path d="M12 13C12 8.5 15.5 5 20 5c0 4.5-3.5 8-8 8Z"/>
+          <path d="M12 16c0-4-3-7-7-7 0 4 3 7 7 7Z"/>
+          <circle cx="17.5" cy="4.5" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <div class="brand">Magic Garden <span>Autopilot</span></div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" id="cmd-open" class="cmd-btn" title="Quick jump (Ctrl+K)" aria-label="Quick jump">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="cmd-text">Search</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+
+      <div id="status" class="pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text">Starting…</span>
+      </div>
+
+      <button type="button" id="conn-btn" class="conn-btn" hidden>Disconnect</button>
+
+      <label class="switch header-switch" title="Let the autopilot play">
+        <span class="switch-label">Autopilot</span>
+        <input type="checkbox" id="autopilot">
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+      </label>
+    </div>
+  </header>
+
+  <div id="banner"></div>
+  <div class="page-stage">
+    <main id="page"></main>
+  </div>
+
+  <!-- Floating iOS 26-style Liquid Glass bottom navigation bar -->
+  <div class="nav-dock">
+    <nav id="tabs" aria-label="Main navigation"></nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
