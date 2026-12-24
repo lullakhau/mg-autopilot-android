@@ -34,23 +34,26 @@ const storageState = { query: '', sort: 'value' };
 // Pets filter state (MG-AriesMod)
 const petFilter = { query: '', ability: '' };
 let logFilter = 'all';
-// Accent theme customizer (mg-afk-android)
+// Accent theme customizer (matches web.rar ACCENT_SWATCHES — default Emerald)
 const ACCENTS = {
-  violet: ['#a78bfa', '#38bdf8', 'rgba(139, 92, 246, 0.34)'],
-  emerald: ['#34d399', '#22d3ee', 'rgba(52, 211, 153, 0.32)'],
-  cyan: ['#38bdf8', '#818cf8', 'rgba(56, 189, 248, 0.32)'],
-  amber: ['#fbbf24', '#fb923c', 'rgba(251, 191, 36, 0.32)'],
-  rose: ['#fb7185', '#c084fc', 'rgba(251, 113, 133, 0.32)'],
+  emerald: ['#22c55e', '#3fd48a', 'rgba(34, 197, 94, 0.30)'],
+  iris: ['#8b6cff', '#a78bfa', 'rgba(139, 108, 255, 0.30)'],
+  mint: ['#3fd48a', '#2dd4bf', 'rgba(63, 212, 138, 0.30)'],
+  rose: ['#ff5f87', '#fb7185', 'rgba(255, 95, 135, 0.30)'],
+  amber: ['#f4b942', '#fbbf24', 'rgba(244, 185, 66, 0.30)'],
+  sky: ['#4cb8ff', '#38bdf8', 'rgba(76, 184, 255, 0.30)'],
+  coral: ['#ff7a59', '#fb923c', 'rgba(255, 122, 89, 0.30)'],
+  teal: ['#32c5c5', '#2dd4bf', 'rgba(50, 197, 197, 0.30)'],
 };
 function applyAccent(key) {
-  const chosen = ACCENTS[key] ?? ACCENTS.violet;
+  const chosen = ACCENTS[key] ?? ACCENTS.emerald;
   const root = document.documentElement.style;
   root.setProperty('--accent', chosen[0]);
   root.setProperty('--accent-2', chosen[1]);
   root.setProperty('--accent-glow', chosen[2]);
-  try { localStorage.setItem('mg-accent', ACCENTS[key] ? key : 'violet'); } catch { /* ignore */ }
+  try { localStorage.setItem('mg-accent', ACCENTS[key] ? key : 'emerald'); } catch { /* ignore */ }
 }
-try { applyAccent(localStorage.getItem('mg-accent') || 'violet'); } catch { applyAccent('violet'); }
+try { applyAccent(localStorage.getItem('mg-accent') || 'emerald'); } catch { applyAccent('emerald'); }
 
 const $ = (s) => document.querySelector(s);
 const TABS = ['Home', 'Garden', 'Pets', 'Shops', 'Storage', 'Rules', 'More'];
@@ -765,7 +768,9 @@ window.addEventListener('keydown', (e) => {
 const AUTOS = [
   ['Harvest', 'rules.harvest.on'], ['Sell', 'rules.sell.on'], ['Plant', 'rules.plant.on'],
   ['Grow eggs', 'rules.eggs.grow'], ['Hatch', 'rules.eggs.hatch'], ['Buy', 'rules.buy.on'],
-  ['Pet feeding', 'rules.feed.on'], ['Watering', 'rules.water.on'],
+  ['Event shop', 'rules.buy.shops.event.on'], ['Pet feeding', 'rules.feed.on'], ['Watering', 'rules.water.on'],
+  ['Expansion', 'rules.expand.on'], ['Crystals', 'rules.crystals.on'], ['Potions', 'rules.potions.on'],
+  ['Wishing Well', 'rules.well.on'], ['Pet teams', 'rules.petTeams.on'],
 ];
 
 function quickAutosCard() {
@@ -1054,7 +1059,7 @@ function rulesSummaryView() {
   const steps = [
     ['Feed hungry pets', r.feed.on, r.feed.on ? `${r.feed.feedToMax ? 'Tops up to 100% max' : `Below ${r.feed.belowPercent}%`} · keeps ${r.feed.foodReserve} food${r.feed.autoGrowFood ? ' · auto-grows best food' : ''}` : 'Disabled', 'Pets & Eggs'],
     ['Hatch ready eggs', r.eggs.hatch, r.eggs.hatch ? 'Auto-pauses at 90/100 bag slots' : 'Disabled', 'Pets & Eggs'],
-    ['Buy from shops (high priority)', r.buy.on, r.buy.on ? `Snipes rarest first · keeps ${numFull(r.buy.coinReserve)}c · ${['seed', 'egg', 'tool', 'decor'].filter((k) => r.buy.shops[k]?.on).join(', ') || 'none'}` : 'Disabled', 'Shopping'],
+    ['Buy from shops (high priority)', r.buy.on, r.buy.on ? `Snipes rarest first · keeps ${numFull(r.buy.coinReserve)}c · ${['seed', 'egg', 'tool', 'decor', 'event'].filter((k) => r.buy.shops[k]?.on).join(', ') || 'none'}` : 'Disabled', 'Shopping'],
     ['Sort & sell hatched pets', r.pets.sell, r.pets.sell ? `Keeps ${r.pets.keepPerSpecies}/species + ${r.pets.keepRarities.length} rarities` : 'Off (safe — keeps all pets)', 'Pets & Eggs'],
     ['Fill feeding trough', r.feed.on && r.feed.fillTrough, r.feed.on && r.feed.fillTrough ? 'Moves cheapest safe diet crops' : 'Disabled', 'Pets & Eggs'],
     ['Lock & sell crops', r.sell.on, r.sell.on
@@ -1063,8 +1068,12 @@ function rulesSummaryView() {
     ['Harvest ripe crops', r.harvest.on, r.harvest.on ? `${r.harvest.holdInWeather ? 'Waits out weather · ' : ''}${r.harvest.skipSpecies.length} species skipped` : 'Disabled', 'Farming'],
     ['Grow eggs from bag', r.eggs.grow, r.eggs.grow ? `Up to ${r.eggs.slots} eggs growing at once` : 'Disabled', 'Pets & Eggs'],
     ['Plant seeds on empty tiles', r.plant.on, r.plant.on ? `Max ${r.plant.maxPlants} plants · ${r.plant.priority.length} prioritized · ${r.plant.never.length} blocked` : 'Disabled', 'Farming'],
-    ['Housekeeping & watering', r.upgrades.on || r.water.on || r.stock.silo || r.stock.shed || r.stock.shack,
-      `Upgrades: ${r.upgrades.on ? 'ON' : 'OFF'} · Water: ${r.water.on ? 'ON' : 'OFF'} · Delay: ${view.config.actionDelayMs}ms`, 'Shopping'],
+    ['Housekeeping & watering', r.upgrades.on || r.expand?.on || r.water.on || r.stock.silo || r.stock.shed || r.stock.shack,
+      `Expansion: ${(r.expand?.on || r.upgrades.on) ? 'ON' : 'OFF'} · Water: ${r.water.on ? 'ON' : 'OFF'} · Delay: ${view.config.actionDelayMs}ms`, 'Shopping'],
+    ['Crystals & mutation potions', Boolean(r.crystals?.on || r.potions?.on),
+      `Crystals: ${r.crystals?.on ? `${(r.crystals.types ?? []).length} types` : 'OFF'} · Potions: ${r.potions?.on ? 'ON' : 'OFF'}`, 'Extras'],
+    ['Wishing Well & pet teams', Boolean(r.well?.on || r.petTeams?.on),
+      `Well: ${r.well?.on ? `every ${r.well.intervalMin}m` : 'OFF'} · Teams: ${r.petTeams?.on ? 'ON' : 'OFF'}`, 'Extras'],
   ];
 
   return [
@@ -2085,11 +2094,84 @@ const pages = {
 
   Rules() {
     const r = view.config.rules;
-    const subnav = el('div', { className: 'subnav' }, ['Summary', 'Mutations', 'Farming', 'Pets & Eggs', 'Shopping', 'Capture', 'Alerts'].map((t) =>
+    const subnav = el('div', { className: 'subnav' }, ['Summary', 'Mutations', 'Farming', 'Pets & Eggs', 'Shopping', 'Extras', 'Capture', 'Alerts'].map((t) =>
       button(t, () => { rulesTab = t; draw(true); }, rulesTab === t ? 'on' : '')));
 
     if (rulesTab === 'Summary') return [subnav, ...rulesSummaryView()];
     if (rulesTab === 'Mutations') return [subnav, mutationCard()];
+
+    if (rulesTab === 'Extras') {
+      const CRYSTAL_LIST = [
+        ['Strength', 'Strength (+20 STR)'], ['XP', 'XP Boost'], ['Hunger', 'Hunger Slow'],
+        ['RainWard', 'Rain Ward'], ['SnowWard', 'Snow Ward'], ['ThunderWard', 'Thunder Ward'],
+      ];
+      const POTION_MUTS = ['Rainbow', 'Gold', 'Dawncharged', 'Dawnlit', 'Ambercharged', 'Ambershine', 'Thundercharged', 'Thunderstruck', 'Frozen', 'Chilled', 'Wet'];
+      const WEATHER_KWS = ['Dawn', 'Amber Moon', 'Thunderstorm', 'Snow', 'Rain'];
+      const cTypes = read('rules.crystals.types') ?? [];
+      const pMuts = read('rules.potions.mutations') ?? [];
+      const tWeathers = read('rules.petTeams.weathers') ?? [];
+      const teams = view.game?.petTeams ?? [];
+      const teamSelect = (path, title, help) => {
+        const cur = read(path) ?? '';
+        const sel = el('select', { onchange: (e) => save(nest(path, e.target.value)) },
+          el('option', { value: '', selected: !cur }, 'None (keep current)'),
+          teams.map((t) => el('option', { value: t.id, selected: cur === t.id }, t.name || t.id)));
+        return el('label', { className: 'field' }, el('span', {}, title), sel, help && el('small', { className: 'dim' }, help));
+      };
+      const toggleInList = (path, list, val) => {
+        const next = list.includes(val) ? list.filter((x) => x !== val) : [...list, val];
+        save(nest(path, next));
+      };
+      return [
+        subnav,
+        card('Garden Expansion',
+          el('p', { className: 'dim' }, 'Automatically expands storage capacity with Magic Dust whenever affordable.'),
+          checkWithHelp('rules.expand.on', 'Enable auto-expansion', 'Expands each selected building when you have enough Magic Dust.'),
+          el('div', { className: 'field-row' },
+            check('rules.expand.silo', 'Expand Seed Silo'),
+            check('rules.expand.hutch', 'Expand Pet Hutch')),
+          el('div', { className: 'field-row' },
+            check('rules.expand.shack', 'Expand Tool Shack'),
+            check('rules.expand.shed', 'Expand Decor Shed'))),
+        card('The Wishing Well',
+          el('p', { className: 'dim' }, 'Periodically visits the Wishing Well automatically.'),
+          checkWithHelp('rules.well.on', 'Enable Wishing Well automation', 'Makes a wish on the interval below.'),
+          sliderField('rules.well.intervalMin', 'Wish interval', { min: 5, max: 360, step: 5, unit: 'm', help: 'Time between automatic wishes.' }),
+          checkWithHelp('rules.well.offerCrop', 'Offer cheapest unlocked crop', 'Off = sends a free wish with no crop sacrificed.'),
+          el('p', {}, button('Make a Wish Now', () => act('Wish'), 'sm primary'))),
+        wide('Crystals Automation',
+          el('p', { className: 'dim' }, 'Automatically places up to 2 crystals per enabled type on Boardwalk tiles and fuses shards before crystals expire (12h cap).'),
+          el('div', { className: 'field-row' },
+            checkWithHelp('rules.crystals.on', 'Enable crystal automation', 'Master switch for placing and fusing crystals.'),
+            checkWithHelp('rules.crystals.autoPlace', 'Auto-place missing crystals', 'Places shards onto open Boardwalk tiles.'),
+            checkWithHelp('rules.crystals.autoFuse', 'Auto-fuse low crystals', 'Fuses a shard when remaining time falls below the threshold.')),
+          sliderField('rules.crystals.fuseBelowMin', 'Fuse when remaining time drops under', { min: 10, max: 360, step: 10, unit: 'm' }),
+          el('div', { className: 'field' }, el('span', {}, 'Enabled crystal types'),
+            el('div', { className: 'chips' }, CRYSTAL_LIST.map(([id, name]) =>
+              button(name, () => toggleInList('rules.crystals.types', cTypes, id), `chip${cTypes.includes(id) ? ' active' : ''}`))))),
+        wide('Mutation Potions',
+          el('p', { className: 'dim' }, 'Applies owned mutation potions from your bag onto the highest-value crops that do not yet have that mutation.'),
+          el('div', { className: 'field-row' },
+            checkWithHelp('rules.potions.on', 'Enable mutation potion automation', 'Automatically uses matching potions in your bag.'),
+            checkWithHelp('rules.potions.preferRipe', 'Only apply to ripe crops', 'Waits until crops finish growing before applying potions.')),
+          el('div', { className: 'field' }, el('span', {}, 'Allowed potion mutations'),
+            el('div', { className: 'chips' }, POTION_MUTS.map((m) =>
+              button(m, () => toggleInList('rules.potions.mutations', pMuts, m), `chip${pMuts.includes(m) ? ' active' : ''}`)))),
+          itemPicker('rules.potions.species', 'Target species only (optional)', 'plants', {
+            emptyText: 'Empty = applies to highest-value crops of any species.',
+          })),
+        wide('Pet Teams Auto-Switcher',
+          el('p', { className: 'dim' }, teams.length ? 'Automatically switches between your saved pet teams based on weather and ready eggs.' : 'Save at least one pet team on the Pets tab to enable auto-switching.'),
+          checkWithHelp('rules.petTeams.on', 'Enable automatic pet team switching', 'Prioritizes Weather Team → Hatch Team → Default Team.'),
+          el('div', { className: 'field-row' },
+            teamSelect('rules.petTeams.defaultTeamId', 'Default farming team', 'Used during normal weather with no ready eggs.'),
+            teamSelect('rules.petTeams.weatherTeamId', 'Special weather team', 'Equipped during any matching weather below.'),
+            teamSelect('rules.petTeams.hatchTeamId', 'Egg hatching team', 'Equipped when an egg is ready to hatch.')),
+          el('div', { className: 'field' }, el('span', {}, 'Trigger weather team during'),
+            el('div', { className: 'chips' }, WEATHER_KWS.map((kw) =>
+              button(kw, () => toggleInList('rules.petTeams.weathers', tWeathers, kw), `chip${tWeathers.includes(kw) ? ' active' : ''}`))))),
+      ];
+    }
 
     if (rulesTab === 'Farming') return [
       subnav,
@@ -2154,6 +2236,7 @@ const pages = {
         ['egg', 'Eggs', 'eggs'],
         ['tool', 'Tools', 'items'],
         ['decor', 'Decor', 'decors'],
+        ['event', 'Event Shop', 'items'],
       ];
       return [
         subnav,
@@ -2317,7 +2400,7 @@ const pages = {
             }, 'sm')),
           el('h3', {}, 'Accent colour'),
           el('div', { className: 'accent-swatches' }, Object.entries(ACCENTS).map(([key, [c1]]) => {
-            const cur = (() => { try { return localStorage.getItem('mg-accent') || 'violet'; } catch { return 'violet'; } })();
+            const cur = (() => { try { return localStorage.getItem('mg-accent') || 'emerald'; } catch { return 'emerald'; } })();
             const dot = el('button', { type: 'button', className: `accent-dot${cur === key ? ' on' : ''}`, title: key, ariaLabel: `${key} accent`, onclick: () => { applyAccent(key); draw(true); } });
             dot.style.background = c1;
             return dot;
@@ -2385,7 +2468,7 @@ function draw(force = false) {
 
   // Compute ColorOS directional slide (+1 right, -1 left) across tabs & sub-tabs
   const ROUTE_ORDER = {
-    rules: ['Summary', 'Mutations', 'Farming', 'Pets & Eggs', 'Shopping', 'Capture', 'Alerts'],
+    rules: ['Summary', 'Mutations', 'Farming', 'Pets & Eggs', 'Shopping', 'Extras', 'Capture', 'Alerts'],
     more: ['Hub', 'Calculator', 'Weather', 'Room', 'History', 'Guide', 'Account'],
   };
   let slideDir = 'dir-right';

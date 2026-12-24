@@ -12,6 +12,33 @@ export const HATCH_BELOW = 90;
 const STORAGE_UPGRADES = {
   PetHutch: 'UpgradePetHutch', SeedSilo: 'UpgradeSeedSilo', DecorShed: 'UpgradeDecorShed', ToolShack: 'UpgradeToolShack',
 };
+const EXPAND_FLAG = {
+  PetHutch: 'hutch', SeedSilo: 'silo', DecorShed: 'shed', ToolShack: 'shack',
+};
+const CRYSTAL_TOOL_BY_TYPE = {
+  RainWard: 'RainCrystalShard',
+  SnowWard: 'SnowCrystalShard',
+  ThunderWard: 'ThunderCrystalShard',
+  Hunger: 'HungerCrystalShard',
+  XP: 'XPCrystalShard',
+  Strength: 'StrengthCrystalShard',
+};
+const FRESH_SHARD_SEC = 4 * 3600;
+const MAX_CRYSTAL_SEC = 12 * 3600;
+const KNOWN_POTIONS = {
+  WetPotion: 'Wet',
+  ChilledPotion: 'Chilled',
+  FrozenPotion: 'Frozen',
+  ThunderstruckPotion: 'Thunderstruck',
+  ThunderchargedPotion: 'Thundercharged',
+  DawnlitPotion: 'Dawnlit',
+  DawnboundPotion: 'Dawncharged',
+  AmberlitPotion: 'Ambershine',
+  AmberboundPotion: 'Ambercharged',
+  GoldPotion: 'Gold',
+  RainbowPotion: 'Rainbow',
+};
+const BASE_SHOPS = new Set(['seed', 'egg', 'tool', 'decor']);
 
 export function sellRules(sell) {
   const kept = (p) => sell.keepSpecies.includes(p.species) || (p.mutations ?? []).some((m) => sell.keepMutations.includes(m));
@@ -25,7 +52,7 @@ export function sellRules(sell) {
   return { kept, ready, waits, stays };
 }
 
-export function plan(snap, rules, catalog, { now = Date.now(), food = new Set(), held = new Set(), newId }) {
+export function plan(snap, rules, catalog, { now = Date.now(), food = new Set(), held = new Set(), newId, lastWishAt = 0, lastTeamId = '' }) {
   const out = [];
   const add = (key, label, type, params = {}, extra = {}) => out.push({ key, label, type, params, ...extra });
   const inv = snap.inventory;
@@ -190,7 +217,9 @@ export function plan(snap, rules, catalog, { now = Date.now(), food = new Set(),
     const buyCandidates = [];
     for (const shop of snap.shops) {
       const shopKey = String(shop.key).toLowerCase();
-      const rule = rules.buy.shops[shop.key] ?? rules.buy.shops[shopKey];
+      // Route non-standard/event shops (event, seasonal, holiday, festival, etc.) to rules.buy.shops.event
+      const rule = rules.buy.shops[shop.key] ?? rules.buy.shops[shopKey]
+        ?? (!BASE_SHOPS.has(shopKey) ? rules.buy.shops.event : null);
       if (!rule?.on) continue;
       const allowLower = new Set((rule.items ?? []).map((x) => String(x).toLowerCase()));
       for (const item of shop.items) {
@@ -363,13 +392,137 @@ export function plan(snap, rules, catalog, { now = Date.now(), food = new Set(),
       }
     }
   }
-  if (rules.upgrades.on) {
+  if (rules.upgrades?.on || rules.expand?.on) {
     for (const [id, type] of Object.entries(STORAGE_UPGRADES)) {
       if (!snap.storages[id]) continue;
+      const allow = rules.upgrades?.on || (rules.expand?.on && rules.expand?.[EXPAND_FLAG[id]] !== false);
+      if (!allow) continue;
       const next = catalog.decors[id]?.upgrades?.find((u) => u.to > snap.capacity(id));
-      if (next && next.dust > 0 && snap.dust >= next.dust) add(`upgrade:${id}:${next.to}`, `Upgrade ${name('decors', id)}`, type);
+      if (next && next.dust > 0 && snap.dust >= next.dust) add(`upgrade:${id}:${next.to}`, `Expand ${name('decors', id)} (${next.to} slots)`, type);
     }
   }
+
+  // 9b. Crystals: auto-place up to 2 per enabled type on Boardwalk & auto-fuse low crystals.
+  if (rules.crystals?.on) {
+    const enabledTypes = Array.isArray(rules.crystals.types) ? rules.crystals.types : [];
+    const placed = Array.isArray(snap.crystals) ? snap.crystals : [];
+    const readAt = snap.crystalsReadAtMs || now;
+    const elapsedSec = Math.max(0, Math.floor((now - readAt) / 1000));
+    const remSec = (c) => Math.max(0, Number(c.remainingSeconds ?? 0) - elapsedSec);
+    const usedBoardwalk = new Set([
+      ...(snap.decors ?? []).filter((d) => d.tileType === 'Boardwalk').map((d) => Number(d.tile)),
+      ...placed.filter((c) => c.tileType === 'Boardwalk').map((c) => Number(c.localTileIndex)),
+    ]);
+    const shardRef = (t) => (t.id ? { itemType: 'Tool', itemId: t.id } : { itemType: 'Tool', toolId: t.toolId });
+    const unlockedShard = (toolId) => inv.tools.find((t) => t.toolId === toolId && (t.quantity ?? 0) > 0 && !snap.locked.has(t.id ?? t.toolId));
+
+    if (rules.crystals.autoFuse !== false) {
+      const fuseBelowSec = Math.max(5, Number(rules.crystals.fuseBelowMin ?? 60)) * 60;
+      for (const c of placed) {
+        if (!enabledTypes.includes(c.type)) continue;
+        const left = remSec(c);
+        if (left >= fuseBelowSec || left >= MAX_CRYSTAL_SEC) continue;
+        const toolId = CRYSTAL_TOOL_BY_TYPE[c.type];
+        const shard = toolId ? unlockedShard(toolId) : null;
+        if (!shard) continue;
+        const shardSecs = shard.id && shard.remainingActiveSeconds != null ? Math.max(0, shard.remainingActiveSeconds) : FRESH_SHARD_SEC;
+        const gain = Math.min(MAX_CRYSTAL_SEC - left, shardSecs);
+        if (gain <= 0) continue;
+        add(`cfuse:${c.type}:${c.tileType}:${c.localTileIndex}`,
+          `Fuse ${c.type} Crystal (+${Math.round(gain / 60)}m)`,
+          'PlaceCrystal',
+          { tileType: c.tileType, localTileIndex: c.localTileIndex, item: shardRef(shard), intent: { type: 'merge', mergeGainSeconds: gain } });
+      }
+    }
+
+    if (rules.crystals.autoPlace !== false) {
+      for (const type of enabledTypes) {
+        if (placed.filter((c) => c.type === type).length >= 2) continue;
+        const toolId = CRYSTAL_TOOL_BY_TYPE[type];
+        const shard = toolId ? unlockedShard(toolId) : null;
+        if (!shard) continue;
+        let slot = -1;
+        for (let t = 0; t < 40; t++) {
+          if (!usedBoardwalk.has(t)) { slot = t; break; }
+        }
+        if (slot < 0) break;
+        usedBoardwalk.add(slot);
+        add(`cplace:${type}:${slot}`, `Place ${type} Crystal`,
+          'PlaceCrystal',
+          { tileType: 'Boardwalk', localTileIndex: slot, item: shardRef(shard), intent: { type: 'place' } });
+      }
+    }
+  }
+
+  // 9c. Mutation potions: apply owned potions to target crops missing that mutation.
+  if (rules.potions?.on) {
+    const allowedMut = new Set((rules.potions.mutations ?? []).map((m) => String(m).toLowerCase()));
+    const allowedSp = new Set((rules.potions.species ?? []).map((s) => String(s).toLowerCase()));
+    const ownedPotions = inv.tools
+      .filter((t) => (t.quantity ?? 0) > 0 && t.toolId)
+      .map((t) => ({ toolId: t.toolId, mutation: catalog.items?.[t.toolId]?.grantedMutation ?? KNOWN_POTIONS[t.toolId] ?? null }))
+      .filter((p) => p.mutation && (!allowedMut.size || allowedMut.has(p.mutation.toLowerCase())));
+    if (ownedPotions.length) {
+      const crops = snap.plants
+        .flatMap((p) => p.slots.map((s) => ({ tile: p.tile, ...s })))
+        .filter((c) => !c.preserved && (!allowedSp.size || allowedSp.has(String(c.species).toLowerCase())))
+        .filter((c) => rules.potions.preferRipe ? c.endTime <= now : true)
+        .sort((a, b) => (catalog.plants[b.species]?.sell ?? 0) - (catalog.plants[a.species]?.sell ?? 0));
+      for (const pot of ownedPotions) {
+        const target = crops.find((c) => !(c.mutations ?? []).some((m) => String(m).toLowerCase() === pot.mutation.toLowerCase()));
+        if (!target) continue;
+        add(`potion:${pot.toolId}:${target.tile}:${target.slotId}`,
+          `Use ${name('items', pot.toolId)} (${pot.mutation}) on ${name('plants', target.species)}`,
+          'MutationPotion',
+          { tileObjectIdx: target.tile, growSlotIdx: target.slotId, mutation: pot.mutation });
+        break;
+      }
+    }
+  }
+
+  // 9d. The Wishing Well: periodic wish (optional unlocked crop offering).
+  if (rules.well?.on) {
+    const intervalMs = Math.max(5, Number(rules.well.intervalMin ?? 60)) * 60_000;
+    if (now - lastWishAt >= intervalMs) {
+      if (rules.well.offerCrop) {
+        const offering = cheapestFirst.find((p) => !isLocked(p) && !protectedCrop(p));
+        if (offering) {
+          add(`wish:${Math.floor(now / intervalMs)}`, `Offer ${name('plants', offering.species)} at Wishing Well`, 'Wish', { itemId: offering.id });
+        }
+      } else {
+        add(`wish:${Math.floor(now / intervalMs)}`, 'Make a wish at the Wishing Well', 'Wish', {});
+      }
+    }
+  }
+
+  // 9e. Pet teams: auto-swap team for special weather, ready eggs, or default farming.
+  if (rules.petTeams?.on && Array.isArray(snap.petTeams) && snap.petTeams.length) {
+    const w = String(snap.weather ?? '').toLowerCase();
+    const matchWeather = w && (rules.petTeams.weathers ?? []).some((kw) => w.includes(String(kw).toLowerCase()));
+    const hasReadyEgg = snap.eggs.some((e) => e.maturedAt && e.maturedAt <= now);
+    const findTeam = (id) => snap.petTeams.find((t) => t.id === id);
+    let desired = null;
+    let reason = '';
+    if (matchWeather && findTeam(rules.petTeams.weatherTeamId)) {
+      desired = findTeam(rules.petTeams.weatherTeamId);
+      reason = `${snap.weather} weather`;
+    } else if (hasReadyEgg && findTeam(rules.petTeams.hatchTeamId)) {
+      desired = findTeam(rules.petTeams.hatchTeamId);
+      reason = 'eggs ready';
+    } else if (findTeam(rules.petTeams.defaultTeamId)) {
+      desired = findTeam(rules.petTeams.defaultTeamId);
+      reason = 'default';
+    }
+    if (desired && desired.id !== lastTeamId) {
+      const teamIds = new Set((desired.petIds ?? (desired.members ?? []).map((m) => m.petId)).filter(Boolean));
+      const equippedIds = new Set(snap.pets.map((p) => p.id));
+      const alreadyEquipped = teamIds.size > 0 && [...teamIds].every((id) => equippedIds.has(id));
+      if (!alreadyEquipped) {
+        add(`team:${desired.id}`, `Switch to pet team "${desired.name || desired.id}" (${reason})`, 'ApplyPetTeam', { teamId: desired.id });
+      }
+    }
+  }
+
   if (rules.water.on && inv.tools.some((t) => t.toolId === 'WateringCan' && t.quantity > 0)) {
     const slowest = snap.plants.flatMap((p) => p.slots.map((s) => ({ tile: p.tile, ...s })))
       .filter((s) => s.endTime - now > 5 * 60_000).sort((a, b) => b.endTime - a.endTime)[0];

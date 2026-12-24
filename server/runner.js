@@ -22,6 +22,8 @@ export class Runner {
     this.queue = [];
     this.done = 0;
     this.pausedUntil = 0;
+    this.lastWishAt = 0;
+    this.lastTeamId = '';
     this.stats = {
       startedAt: Date.now(),
       harvests: 0,
@@ -69,7 +71,14 @@ export class Runner {
   preview(now = Date.now()) {
     const snap = this.client.state.snapshot();
     if (!snap) return [];
-    return plan(snap, this.config.value.rules, this.catalog.data, { now, food: this.food, held: this.held, newId: () => crypto.randomUUID() });
+    return plan(snap, this.config.value.rules, this.catalog.data, {
+      now,
+      food: this.food,
+      held: this.held,
+      newId: () => crypto.randomUUID(),
+      lastWishAt: this.lastWishAt,
+      lastTeamId: this.lastTeamId,
+    });
   }
 
   async step(now = Date.now()) {
@@ -111,6 +120,8 @@ export class Runner {
         else if (action.type === 'FeedPet') this.stats.feeds++;
         else if (action.type === 'PurchaseShopItem') this.stats.purchases++;
         else if (action.type === 'HatchEgg') this.stats.hatches++;
+        else if (action.type === 'Wish') this.lastWishAt = Date.now();
+        else if (action.type === 'ApplyPetTeam') this.lastTeamId = action.params?.teamId ?? '';
         if (action.release) this.forget(action.release);
         this.log('info', action.label);
         await changed;

@@ -1,83 +1,77 @@
 /* ==========================================================================
-   Magic Garden Autopilot — Obsidian Control Center & iOS 26 Liquid Glass
-   Pure GPU-composited optical glass (zero SVG displacement or blur thrash)
+   Magic Garden Autopilot — web.rar Forest-Emerald UI + Liquid Glass Nav Bar
    ========================================================================== */
 
 :root {
   color-scheme: dark;
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-round: -apple-system, BlinkMacSystemFont, "SF Pro Display", ui-rounded, "SF Pro Rounded", "Segoe UI Variable", system-ui, sans-serif;
+  --font: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-round: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Core ink & accents — Refined Obsidian Dark */
-  --bg: #050508;
-  --ink: rgba(245, 245, 252, 0.94);
-  --ink-strong: #ffffff;
-  --dim: rgba(202, 204, 224, 0.56);
-  --dim-soft: rgba(202, 204, 224, 0.34);
-  --accent: #a78bfa;
-  --accent-2: #38bdf8;
-  --accent-glow: rgba(167, 139, 250, 0.36);
-  --accent-ink: #080612;
-  --good: #34d399;
-  --good-soft: rgba(52, 211, 153, 0.13);
-  --warn: #fbbf24;
-  --warn-soft: rgba(251, 191, 36, 0.13);
-  --bad: #fb7185;
-  --bad-soft: rgba(251, 113, 133, 0.13);
+  /* Exact web.rar tonal palette */
+  --bg: #0d0f10;
+  --surface-low: #121517;
+  --surface: #15181a;
+  --surface-high: #1d2124;
+  --hero: #18231e;
+  --outline: #262b2f;
+  --ink: #f1f5f4;
+  --ink-strong: #f1f5f4;
+  --dim: #b4beba;
+  --dim-soft: #7b8783;
+  --accent: #22c55e;
+  --accent-2: #3fd48a;
+  --accent-glow: rgba(34, 197, 94, 0.30);
+  --accent-ink: #07190e;
+  --accent-container: #123320;
+  --on-accent-container: #bbf7d0;
+  --good: #22c55e;
+  --good-soft: rgba(34, 197, 94, 0.14);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --bad: #ef4444;
+  --bad-soft: rgba(239, 68, 68, 0.14);
 
-  /* Two disciplined surface tiers */
-  --glass-bg: rgba(15, 15, 22, 0.72);
-  --glass-bg-strong: rgba(24, 24, 36, 0.86);
-  --glass-bg-soft: rgba(255, 255, 255, 0.036);
-  --glass-bg-inset: rgba(4, 4, 8, 0.58);
-  --glass-edge: rgba(255, 255, 255, 0.095);
-  --glass-edge-soft: rgba(255, 255, 255, 0.06);
-  --glass-sheen: rgba(255, 255, 255, 0.065);
-  --glass-sheen-weak: rgba(255, 255, 255, 0.01);
-  --glass-divider: rgba(255, 255, 255, 0.06);
-  --glass-shadow:
-    0 18px 42px -18px rgba(0, 0, 0, 0.78),
-    0 4px 14px -6px rgba(0, 0, 0, 0.52);
-  --glass-shadow-float:
-    0 24px 60px -14px rgba(0, 0, 0, 0.88),
-    0 8px 24px -6px rgba(0, 0, 0, 0.6);
-  --glass-inner:
-    inset 0 1px 0 rgba(255, 255, 255, 0.13),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.025);
+  /* Tonal flat surfaces (mapped to existing component tokens) */
+  --glass-bg: var(--surface);
+  --glass-bg-strong: var(--surface-high);
+  --glass-bg-soft: var(--surface-low);
+  --glass-bg-inset: #0f1213;
+  --glass-edge: color-mix(in srgb, var(--outline) 78%, transparent);
+  --glass-edge-soft: color-mix(in srgb, var(--outline) 55%, transparent);
+  --glass-sheen: transparent;
+  --glass-sheen-weak: transparent;
+  --glass-divider: color-mix(in srgb, var(--outline) 55%, transparent);
+  --glass-shadow: none;
+  --glass-shadow-float: 0 12px 32px rgba(0, 0, 0, 0.40);
+  --glass-inner: none;
 
-  /* Upgraded Liquid Glass Navigation Dock tokens */
-  --nav-bg: rgba(14, 14, 22, 0.66);
+  /* Floating iOS 26 / Morphe Liquid Glass Bottom Navigation Bar (kept & tinted emerald) */
+  --nav-bg: rgba(18, 22, 23, 0.72);
   --nav-lens-bg:
-    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.08) 48%, transparent 78%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(167, 139, 250, 0.15) 55%, rgba(56, 189, 248, 0.10) 100%);
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.07) 48%, transparent 78%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(34, 197, 94, 0.20) 100%);
   --nav-lens-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.68),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.62),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
     inset 0 -3px 8px rgba(0, 0, 0, 0.34),
-    0 8px 22px -6px rgba(0, 0, 0, 0.66),
-    0 0 18px -6px var(--accent-glow);
-  --nav-active-ink: #ffffff;
-  --nav-idle-ink: rgba(214, 216, 236, 0.48);
-  --nav-hover-ink: rgba(255, 255, 255, 0.94);
+    0 8px 22px -6px rgba(0, 0, 0, 0.62),
+    0 0 16px -6px var(--accent-glow);
+  --nav-active-ink: #f1f5f4;
+  --nav-idle-ink: rgba(180, 190, 186, 0.62);
+  --nav-hover-ink: #f1f5f4;
 
-  /* Subtle atmospheric obsidian aurora — calm & intentional */
-  --mesh:
-    radial-gradient(64vw 42vh at 12% 0%, rgba(79, 70, 229, 0.20) 0%, transparent 66%),
-    radial-gradient(58vw 40vh at 92% 4%, rgba(139, 92, 246, 0.16) 0%, transparent 64%),
-    radial-gradient(52vw 40vh at 14% 96%, rgba(16, 185, 129, 0.13) 0%, transparent 62%),
-    radial-gradient(48vw 36vh at 88% 96%, rgba(14, 165, 233, 0.11) 0%, transparent 62%),
-    linear-gradient(180deg, #050508 0%, #07070d 55%, #04060a 100%);
+  --mesh: none;
 
-  --switch-track: rgba(255, 255, 255, 0.14);
-  --switch-thumb: linear-gradient(180deg, #ffffff 0%, #e6e7f2 100%);
-  --backdrop: blur(26px) saturate(190%);
-  --backdrop-nav: blur(34px) saturate(220%);
-  --tile-empty: rgba(255, 255, 255, 0.06);
-  --chip-surface: rgba(15, 15, 24, 0.92);
-  --modal-scrim: rgba(2, 2, 6, 0.78);
+  --switch-track: #262b2f;
+  --switch-thumb: #f1f5f4;
+  --backdrop: none;
+  --backdrop-nav: blur(32px) saturate(210%);
+  --tile-empty: #1d2124;
+  --chip-surface: #1d2124;
+  --modal-scrim: rgba(0, 0, 0, 0.68);
 
-  --radius-card: 22px;
-  --radius-inner: 14px;
+  --radius-card: 14px;
+  --radius-inner: 10px;
   --radius-pill: 999px;
 }
 
@@ -94,65 +88,54 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
-  font: 14.5px/1.45 var(--font);
+  font: 14px/1.45 var(--font);
   background: var(--bg);
   overflow-x: hidden;
-  padding-top: max(0px, var(--safe-top, env(safe-area-inset-top)));
   padding-bottom: calc(114px + max(0px, var(--safe-bottom, env(safe-area-inset-bottom))));
   padding-left: max(0px, var(--safe-left, env(safe-area-inset-left)));
   padding-right: max(0px, var(--safe-right, env(safe-area-inset-right)));
 }
 
-/* Static GPU-isolated celestial backdrop — zero flicker */
+/* ---------- Clean matte background matching web.rar ---------- */
 .ambient-scene {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: var(--mesh);
-  transform: translateZ(0);
+  background: var(--bg);
   pointer-events: none;
 }
 
-/* ---------- Glass Surfaces (GPU-stable, crisp hairline optics) ---------- */
-.glass-header,
+/* ---------- Tonal Surfaces (matches web.rar AppCard / inset-row) ---------- */
 .card,
 #banner div,
 .toast,
 .modal-card {
-  background:
-    linear-gradient(180deg, var(--glass-sheen) 0%, var(--glass-sheen-weak) 22%, transparent 48%),
-    var(--glass-bg);
+  background: var(--surface);
   border: 1px solid var(--glass-edge);
-  -webkit-backdrop-filter: var(--backdrop);
-  backdrop-filter: var(--backdrop);
-  box-shadow: var(--glass-inner), var(--glass-shadow);
-  backface-visibility: hidden;
-  transform: translateZ(0);
+  box-shadow: none;
 }
 
-/* ---------- Floating Top Header Capsule ---------- */
+/* ---------- Sticky Full-Width Top Header (matches web.rar .top-header) ---------- */
 .glass-header {
   position: sticky;
-  top: max(10px, calc(var(--safe-top, env(safe-area-inset-top)) + 8px));
+  top: 0;
   z-index: 25;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
-  max-width: 1180px;
-  width: calc(100% - 28px);
-  margin: 12px auto 0;
-  padding: 8px 10px 8px 10px;
-  border-radius: 22px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.015) 45%, transparent 100%),
-    rgba(14, 14, 22, 0.76);
-  border-color: rgba(255, 255, 255, 0.11);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
-    var(--glass-shadow-float);
+  gap: 10px 12px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: max(10px, calc(var(--safe-top, env(safe-area-inset-top)) + 6px)) 18px 10px;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 0;
+  border-bottom: 1px solid var(--outline);
+  box-shadow: none;
   contain: layout style;
 }
 
@@ -160,30 +143,27 @@ body {
 .brand-orb {
   width: 34px;
   height: 34px;
-  border-radius: 11px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  color: #fff;
-  background: linear-gradient(145deg, #4f46e5 0%, #8b5cf6 52%, #06b6d4 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 6px 16px -4px rgba(99, 102, 241, 0.55);
+  color: var(--accent);
+  background: var(--accent-container);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  box-shadow: none;
   flex-shrink: 0;
 }
 .brand {
-  font-family: var(--font-round);
+  font-family: var(--font);
   font-weight: 700;
-  font-size: 15.5px;
-  letter-spacing: -0.025em;
+  font-size: 16px;
+  letter-spacing: -0.02em;
   color: var(--ink-strong);
   white-space: nowrap;
 }
 .brand span {
-  font-weight: 560;
-  color: var(--dim);
+  font-weight: 600;
+  color: var(--accent);
   background: none;
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
   margin-left: 2px;
 }
 
@@ -389,13 +369,13 @@ nav#tabs.scrubbing .nav-lens,
 nav#tabs.lens-lifted .nav-lens {
   background:
     radial-gradient(120% 72% at 50% 4%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 46%, transparent 74%),
-    radial-gradient(95% 54% at 50% 96%, rgba(167, 139, 250, 0.24) 0%, transparent 66%),
+    radial-gradient(95% 54% at 50% 96%, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 66%),
     rgba(255, 255, 255, 0.08);
   -webkit-backdrop-filter: blur(2px) brightness(1.16) contrast(1.08) saturate(1.6);
   backdrop-filter: blur(2px) brightness(1.16) contrast(1.08) saturate(1.6);
   box-shadow:
     inset 0 1px 0.5px rgba(255, 255, 255, 0.78),
-    inset 0 -1px 4px rgba(167, 139, 250, 0.22),
+    inset 0 -1px 4px color-mix(in srgb, var(--accent) 26%, transparent),
     0 16px 34px -4px rgba(0, 0, 0, 0.62),
     0 4px 12px -2px rgba(0, 0, 0, 0.34);
 }
@@ -572,11 +552,12 @@ main#page.cos-enter > *:nth-child(n+6) { animation-delay: 96ms; }
 }
 .card.wide { grid-column: 1 / -1; }
 .card.hero-card {
-  background:
-    radial-gradient(90% 130% at 0% 0%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 56%),
-    radial-gradient(70% 110% at 100% 0%, color-mix(in srgb, var(--accent-2) 11%, transparent) 0%, transparent 54%),
-    var(--glass-bg);
-  border-color: color-mix(in srgb, var(--accent) 22%, var(--glass-edge));
+  background: linear-gradient(
+    145deg,
+    var(--hero),
+    color-mix(in srgb, var(--surface) 75%, var(--accent-container))
+  );
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--outline));
 }
 .card.hero-card h2 { font-size: 18px; letter-spacing: -0.025em; margin-bottom: 6px; }
 .card.hero-card p.dim { font-size: 13.5px; line-height: 1.5; max-width: 52ch; margin-bottom: 14px; }
@@ -688,15 +669,13 @@ button.auto-pill::after {
   transition: background 0.18s ease, box-shadow 0.18s ease;
 }
 button.auto-pill.live {
-  color: var(--ink-strong);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--good) 14%, transparent) 0%, transparent 70%),
-    rgba(255, 255, 255, 0.045);
-  border-color: color-mix(in srgb, var(--good) 32%, var(--glass-edge-soft));
+  color: var(--on-accent-container);
+  background: var(--accent-container);
+  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
 }
 button.auto-pill.live::after {
-  background: var(--good);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--good) 80%, transparent);
+  background: var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 75%, transparent);
 }
 button.auto-pill:hover { background: var(--glass-bg-strong); transform: translateY(-1px); }
 button.auto-pill:active { transform: scale(0.97); }
@@ -975,13 +954,13 @@ button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 button.sm { padding: 5px 10px; font-size: 12px; }
 button.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 36%, var(--glass-edge)); }
 button.primary {
-  background: linear-gradient(155deg, color-mix(in srgb, var(--accent-2) 48%, var(--accent)) 0%, color-mix(in srgb, var(--accent) 88%, #6366f1) 100%);
+  background: var(--accent);
   color: var(--accent-ink);
-  border-color: rgba(255, 255, 255, 0.36);
+  border-color: transparent;
   font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), 0 6px 18px -6px var(--accent-glow);
+  box-shadow: none;
 }
-button.primary:hover { filter: brightness(1.07); }
+button.primary:hover { filter: brightness(1.08); }
 
 input[type=text], input[type=password], input[type=number], input[type=date], input[type=time], select {
   font: inherit;
@@ -1820,7 +1799,7 @@ button.mini-pill.on { background: var(--nav-lens-bg); color: var(--nav-active-in
 
 /* ---------- Responsive ---------- */
 @media (max-width: 720px) {
-  .glass-header { width: calc(100% - 20px); padding: 8px 10px; border-radius: 22px; }
+  .glass-header { width: 100%; padding: max(8px, calc(var(--safe-top, env(safe-area-inset-top)) + 4px)) 12px 8px; border-radius: 0; }
   .brand { font-size: 14.5px; }
   .cmd-btn .cmd-text, .cmd-btn kbd, .switch-label { display: none; }
   .cmd-btn { padding: 7px; }
@@ -1848,11 +1827,11 @@ html.android-app body {
 }
 
 html.android-app .glass-header {
-  width: calc(100% - 20px);
-  min-height: 58px;
-  padding: 9px 11px;
+  width: 100%;
+  min-height: 60px;
+  padding: max(10px, calc(var(--safe-top, env(safe-area-inset-top)) + 6px)) 14px 10px;
   gap: 8px 10px;
-  border-radius: 22px;
+  border-radius: 0;
   flex-wrap: wrap;
 }
 html.android-app .brand-wrap { gap: 10px; flex: 1 1 auto; overflow: hidden; }

@@ -428,3 +428,61 @@ test('shop auto-buy prioritizes rarest affordable items BEFORE harvesting/planti
   assert.equal(actions[1].type, 'PurchaseShopItem');
   assert.equal(actions[1].params.item.species, 'Carrot');
 });
+
+test('plans event shop, expansion, crystals, mutation potions, wishing well, and pet teams', () => {
+  const customCatalog = {
+    plants: { Carrot: { name: 'Carrot', price: 10, sell: 100 } },
+    items: {
+      EventWand: { name: 'Event Wand', price: 250, maxOwned: 5 },
+      RainbowPotion: { name: 'Rainbow Potion', grantedMutation: 'Rainbow' },
+      StrengthCrystalShard: { name: 'Strength Shard' },
+    },
+    decors: {
+      SeedSilo: { name: 'Seed Silo', upgrades: [{ from: 10, to: 20, dust: 50 }] },
+    },
+    pets: {}, eggs: {},
+  };
+  const shops = {
+    seasonalEvent: { restockId: 'ev1', inventory: [{ itemType: 'Tool', toolId: 'EventWand', initialStock: 1 }] },
+  };
+  const snap = snapshot({
+    coinsCount: 50000,
+    magicDustCount: 100,
+    petSlots: [{ id: 'p1', petSpecies: 'Worm', hunger: 500 }],
+    petTeams: [{ id: 't-dawn', name: 'Dawn Team', petIds: ['p9'] }],
+    inventory: {
+      storages: [{ decorId: 'SeedSilo', capacitySlots: 10, items: [] }],
+      items: [
+        { itemType: 'Tool', toolId: 'StrengthCrystalShard', quantity: 1 },
+        { itemType: 'Tool', toolId: 'RainbowPotion', quantity: 1 },
+      ],
+    },
+    garden: {
+      tileObjects: { 0: { objectType: 'plant', species: 'Carrot', slots: [{ slotId: 0, species: 'Carrot', endTime: 999999, mutations: [] }] } },
+      boardwalkTileObjects: {},
+    },
+  }, shops);
+  snap.weather = 'Dawn';
+  const actions = plan(
+    snap,
+    merge(DEFAULTS.rules, {
+      harvest: { on: false }, sell: { on: false }, plant: { on: false }, feed: { on: false },
+      eggs: { hatch: false, grow: false },
+      buy: { on: true, coinReserve: 0, shops: { event: { on: true, items: [], maxOwned: 5 } } },
+      expand: { on: true, silo: true },
+      crystals: { on: true, autoPlace: true, autoFuse: true, fuseBelowMin: 60, types: ['Strength'] },
+      potions: { on: true, species: [], mutations: ['Rainbow'], preferRipe: false },
+      well: { on: true, intervalMin: 30, offerCrop: false },
+      petTeams: { on: true, weatherTeamId: 't-dawn', weathers: ['Dawn'] },
+    }),
+    customCatalog,
+    { now: 60 * 60_000, lastWishAt: 0, newId: () => 'id' },
+  );
+  const types = actions.map((a) => a.type);
+  assert.ok(types.includes('PurchaseShopItem'), 'should buy from event shop');
+  assert.ok(types.includes('UpgradeSeedSilo'), 'should expand SeedSilo');
+  assert.ok(types.includes('PlaceCrystal'), 'should place Strength crystal');
+  assert.ok(types.includes('MutationPotion'), 'should apply Rainbow potion');
+  assert.ok(types.includes('Wish'), 'should make a wish at the Wishing Well');
+  assert.ok(types.includes('ApplyPetTeam'), 'should switch to Dawn pet team');
+});
