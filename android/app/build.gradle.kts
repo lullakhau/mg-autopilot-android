@@ -11,8 +11,8 @@ android {
         applicationId = "com.mgautopilot.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
         ndk {
             // Pixel 7 (Tensor G2) is arm64-v8a; keep APK lean and universal for modern Android phones.
             abiFilters += listOf("arm64-v8a")

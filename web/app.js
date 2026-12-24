@@ -1670,11 +1670,11 @@ const pages = {
     }).slice(0, 8);
     const roomUrl = (g?.roomId || view.config.room) ? `https://magicgarden.gg/r/${encodeURIComponent(g?.roomId || view.config.room)}` : 'https://magicgarden.gg';
     return [
-      !g && wide('Welcome to Magic Garden Autopilot',
-        el('p', { className: 'dim' }, 'Connect your account to automate your garden — or explore every screen right now using the offline demo garden.'),
+      !g && Object.assign(wide('Welcome to Magic Garden Autopilot',
+        el('p', { className: 'dim' }, 'Connect your account to automate harvesting, pet feeding, buying, and eggs — or explore every screen right now with sample data.'),
         el('div', { className: 'row-actions' },
           button('Connect Account', () => navigate('More', 'Account'), 'primary'),
-          button('Load Offline Demo', () => post('/api/demo/load')))),
+          button('Load Demo', () => post('/api/demo/load')))), { className: 'card wide hero-card' }),
       view.demoMode && wide('Offline Demo Mode',
         el('p', { className: 'dim' }, 'You are exploring sample garden data. Connect your account or exit demo mode anytime.'),
         button('Exit Demo', () => post('/api/demo/unload'), 'sm')),
@@ -1716,7 +1716,7 @@ const pages = {
             stat('hatches', num(s.hatches ?? 0)),
             stat('errors', num(s.errors ?? 0)),
             stat('last sell', lastSell)),
-          el('p', { className: 'row-actions' },
+          el('div', { className: 'stats-footer' },
             view.pausedUntil
               ? button('Resume Autopilot', () => post('/api/pause', { minutes: 0 }), 'sm primary')
               : button('Pause 5m', () => post('/api/pause', { minutes: 5 }), 'sm'),
