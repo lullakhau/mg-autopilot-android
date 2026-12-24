@@ -146,7 +146,8 @@ class MainActivity : AppCompatActivity() {
                 useWideViewPort = true
                 loadWithOverviewMode = true
                 setSupportZoom(false)
-                textZoom = 100
+                // Slightly lower effective DPI on high-density Pixel displays for comfortable reading & touch targets.
+                textZoom = 122
             }
             addJavascriptInterface(UiBridge(), "AndroidUI")
             webChromeClient = object : WebChromeClient() {

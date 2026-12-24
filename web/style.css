@@ -1765,6 +1765,88 @@ button.mini-pill.on { background: var(--nav-lens-bg); color: var(--nav-active-in
   #toasts .toast { max-width: none; }
 }
 
+/* ---------- Android App (Pixel 7 comfortable DPI, larger header & nav bar) ---------- */
+html.android-app body {
+  padding-bottom: calc(134px + max(0px, var(--safe-bottom, env(safe-area-inset-bottom))));
+}
+
+html.android-app .glass-header {
+  width: calc(100% - 18px);
+  min-height: 64px;
+  padding: 10px 13px;
+  gap: 8px 10px;
+  border-radius: 28px;
+  flex-wrap: wrap;
+}
+html.android-app .brand-wrap { gap: 10px; flex: 1 1 auto; overflow: hidden; }
+html.android-app .brand-orb { width: 40px; height: 40px; }
+html.android-app .brand-orb svg { width: 21px; height: 21px; }
+html.android-app .brand { font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
+html.android-app .brand span { display: none; }
+html.android-app .header-actions { flex-wrap: nowrap; gap: 6px; flex-shrink: 0; margin-left: auto; }
+html.android-app .cmd-btn { width: 40px; height: 40px; padding: 0; justify-content: center; flex-shrink: 0; }
+html.android-app .cmd-btn svg { width: 18px; height: 18px; }
+html.android-app .cmd-btn .cmd-text,
+html.android-app .cmd-btn kbd,
+html.android-app .switch-label { display: none; }
+html.android-app .pill { padding: 8px 12px; font-size: 12.5px; gap: 6px; }
+html.android-app .status-dot { width: 8px; height: 8px; }
+html.android-app .header-switch { padding: 0; border: 0; background: transparent; }
+html.android-app .switch-track { width: 56px; height: 32px; }
+html.android-app .switch-thumb { width: 26px; height: 26px; top: 2px; left: 2px; }
+html.android-app .switch input:checked + .switch-track .switch-thumb { transform: translateX(24px); }
+html.android-app button.conn-btn { padding: 6px 10px; font-size: 11px; min-height: 34px; }
+
+html.android-app .nav-dock {
+  padding: 0 10px;
+  bottom: max(18px, calc(var(--safe-bottom, env(safe-area-inset-bottom)) + 10px));
+}
+html.android-app nav#tabs {
+  display: flex;
+  width: 100%;
+  max-width: 560px;
+  padding: 7px 6px;
+  gap: 2px;
+}
+html.android-app nav#tabs button.nav-item {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 1px 9px;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 650;
+}
+html.android-app nav#tabs button.nav-item svg { width: 24px; height: 24px; }
+html.android-app .nav-lens { top: 6px; bottom: 6px; }
+
+html.android-app #banner,
+html.android-app main { padding: 0 12px; }
+html.android-app main { padding-top: 14px; gap: 14px; }
+html.android-app .card { padding: 18px 18px; border-radius: 24px; }
+html.android-app .card h2 { font-size: 15.5px; margin-bottom: 12px; }
+html.android-app button { min-height: 40px; padding: 9px 16px; font-size: 13px; }
+html.android-app button.sm { min-height: 36px; padding: 7px 12px; font-size: 12px; }
+html.android-app .chip { padding: 8px 13px; font-size: 12.5px; }
+html.android-app .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+html.android-app .stats > div { padding: 14px 14px; border-radius: 18px; }
+html.android-app .stats b { font-size: 20px; }
+html.android-app .stats small { font-size: 11.5px; }
+html.android-app input[type="text"],
+html.android-app input[type="number"],
+html.android-app input[type="password"],
+html.android-app input[type="date"],
+html.android-app select,
+html.android-app textarea { font-size: 14px; padding: 11px 13px; min-height: 42px; }
+html.android-app #toasts {
+  bottom: calc(108px + max(0px, var(--safe-bottom, env(safe-area-inset-bottom))));
+}
+
+@media (orientation: landscape) {
+  html.android-app .brand span { display: inline; }
+  html.android-app .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (min-width: 960px) {
   nav#tabs button.nav-item { min-width: 86px; padding: 8px 16px 7px; font-size: 11px; }
 }

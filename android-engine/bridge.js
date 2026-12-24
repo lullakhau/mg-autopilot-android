@@ -1,6 +1,7 @@
 // Loaded inside MainActivity WebView BEFORE app.js.
 // Routes /api/* fetch calls straight to the persistent Android Foreground Service engine.
 (() => {
+  document.documentElement.classList.add('android-app');
   const nativeFetch = window.fetch.bind(window);
   const pending = new Map();
   let nextId = 1;
